@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Propuestas Runamatic</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Editor Section -->
+        <aside class="editor-section">
+            <header class="editor-header">
+                <div class="brand-badge" style="margin-bottom: 2rem;">
+                    <img id="logo-header" src="" style="height: 60px; border-radius: 0; margin-right: 1rem;">
+                    <div>
+                        <div class="brand-text">RUNAMATIC PROPOSALS</div>
+                        <div class="subtitle">Generador con IA</div>
+                    </div>
+                </div>
+            <form id="proposal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="client-name">Nombre del Cliente</label>
+                        <input type="text" id="client-name" placeholder="Ej: Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label for="date-place">Fecha y Lugar</label>
+                        <input type="text" id="date-place" placeholder="Ej: Buenos Aires, 23/03">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="plan-type">Tipo de Plan</label>
+                    <select id="plan-type">
+                        <option value="">Seleccione un plan...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="position: relative;">
+                    <label for="main-desc">Descripción General</label>
+                    <textarea id="main-desc" placeholder="Describa el servicio principal..." rows="12" style="min-height: 300px;"></textarea>
+                    <button type="button" class="btn-ai-spark" onclick="openAIContext('main-desc')" title="Mejorar con IA">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1-1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v2"/><path d="M19 17v2"/><path d="M3 5h2"/><path d="M17 19h2"/></svg>
+                    </button>
+                    
+                    <!-- AI Context Popup -->
+                    <div id="ai-context-box" class="ai-context-popup" style="display: none;">
+                        <span style="font-weight: 700; display: block; margin-bottom: 0.5rem; color: var(--primary-light);">PERSONALIZAR TONO</span>
+                        <p style="font-size: 0.75rem; margin-bottom: 0.5rem;">¿Apuntado a qué tipo de cliente?</p>
+                        <input type="text" id="ai-target-client" placeholder="Ej: Inmobiliaria, Pyme, Corp..." style="width: 100%; margin-bottom: 0.8rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="btn btn-primary btn-sm" style="flex: 1;" onclick="applyAIImprovement()">Mejorar</button>
+                            <button type="button" class="btn btn-link btn-sm" style="color: #ef4444;" onclick="closeAIContext()">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="position: relative;">
+                    <label for="plan-details">🚀 Configuración Personalizada</label>
+                    <div id="editor-plan-details" class="editor-checklist-container"></div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addItem('plan-details')" style="margin-top: 0.5rem; font-size: 0.75rem;">
+                        + Agregar Item
+                    </button>
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 0.5rem;">Tip: Marca los ítems que aparecerán en el documento.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="features">🤖 Funcionalidades Incluidas</label>
+                    <div id="editor-features" class="editor-checklist-container"></div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addItem('features')" style="margin-top: 0.5rem; font-size: 0.75rem;">
+                        + Agregar funcionalidad
+                    </button>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="value">Valor Total</label>
+                        <input type="text" id="value" placeholder="Ej: $350.000.- Final">
+                    </div>
+                    <div class="form-group">
+                        <label for="maintenance">Detalle / Mantención</label>
+                        <input type="text" id="maintenance" placeholder="Ej: $86.900.- mes">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sales-rep">Asesor de Ventas</label>
+                        <select id="sales-rep">
+                            <option value="">Seleccione un asesor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rep-contact">Contacto</label>
+                        <select id="rep-contact">
+                            <option value="">Seleccione un contacto...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Main Action -->
+                <div style="margin-top: 2rem;">
+                    <button type="button" class="btn btn-primary" id="btn-export-pdf" style="width: 100%;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Descargar Propuesta PDF
+                    </button>
+                </div>
+
+                <!-- Unified Config Panel -->
+                <div class="layout-config" style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(124, 58, 237, 0.05); border-radius: 12px; border: 1px solid var(--border);">
+                    
+                    <!-- Section: Page Layout -->
+                    <div style="margin-bottom: 1rem;">
+                        <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary-light); letter-spacing: 0.08em; display: block; margin-bottom: 0.6rem;">📄 DISEÑO DE PÁGINA</span>
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Margen</label>
+                                    <span id="val-margin" style="font-size: 0.68rem; font-weight: 700;">35mm</span>
+                                </div>
+                                <input type="range" id="slider-margin" min="15" max="60" value="35" style="width: 100%;">
+                            </div>
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Tamaño Letra</label>
+                                    <span id="val-font" style="font-size: 0.68rem; font-weight: 700;">1.0rem</span>
+                                </div>
+                                <input type="range" id="slider-font" min="0.8" max="1.4" step="0.05" value="1.0" style="width: 100%;">
+                            </div>
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Interlineado</label>
+                                    <span id="val-lineheight" style="font-size: 0.68rem; font-weight: 700;">1.6</span>
+                                </div>
+                                <input type="range" id="slider-lineheight" min="1.0" max="2.4" step="0.1" value="1.6" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div style="border-top: 1px solid var(--border); margin: 0.75rem 0;"></div>
+
+                    <!-- Section: Watermark -->
+                    <div>
+                        <span style="font-size: 0.7rem; font-weight: 800; color: var(--primary-light); letter-spacing: 0.08em; display: block; margin-bottom: 0.6rem;">💧 MARCA DE AGUA</span>
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Tamaño</label>
+                                    <span id="val-wm-size" style="font-size: 0.68rem; font-weight: 700;">200mm</span>
+                                </div>
+                                <input type="range" id="slider-wm-size" min="80" max="300" step="5" value="200" style="width: 100%;">
+                            </div>
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Transparencia</label>
+                                    <span id="val-wm-opacity" style="font-size: 0.68rem; font-weight: 700;">15%</span>
+                                </div>
+                                <input type="range" id="slider-wm-opacity" min="1" max="40" step="1" value="15" style="width: 100%;">
+                            </div>
+                            <div class="slider-group">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.15rem;">
+                                    <label style="font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0;">Distancia Vertical</label>
+                                    <span id="val-wm-spacing" style="font-size: 0.68rem; font-weight: 700;">297mm</span>
+                                </div>
+                                <input type="range" id="slider-wm-spacing" min="150" max="500" step="5" value="297" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions (clean inline links) -->
+                <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem; justify-content: center;">
+                    <button type="button" class="btn-quick-action" onclick="loadExample()">📋 Ejemplo</button>
+                    <span style="color: var(--border);">|</span>
+                    <button type="button" class="btn-quick-action" onclick="autoAdjustLayout()">🪄 Auto-Ajustar</button>
+                    <span style="color: var(--border);">|</span>
+                    <button type="button" class="btn-quick-action" style="color: #ef4444;" onclick="resetForm()">🗑 Reiniciar</button>
+                </div>
+
+                <!-- Consultative Report Section -->
+                <div class="ai-report-section" style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary-light);">INFORME CONSULTIVO (IA)</span>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="generateAIReport()" id="btn-generate-report">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                            Generar Informe con IA
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="report-resumen">Resumen del Problema</label>
+                        <textarea id="report-resumen" placeholder="La IA resumirá la solución aquí..." rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-consejo">Consejo del Experto</label>
+                        <textarea id="report-consejo" placeholder="Consejo técnico estratégico..." rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-opinion">Opinión Profesional</label>
+                        <textarea id="report-opinion" placeholder="Perspectiva del consultor..." rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Google Integration UI -->
+                <div class="google-panel" style="margin-top: 2.5rem; padding: 1.5rem; background: var(--glass); border-radius: 16px; border: 1px solid var(--glass-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary-light);">CONFIGURACIÓN DE NUBE</span>
+                        <div id="google-status" style="width: 10px; height: 10px; border-radius: 50%; background: #64748b;"></div>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <button id="btn-login" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Conectar con Google</button>
+                        <button id="btn-sync" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; display: none;">Sincronizar ahora</button>
+                    </div>
+                    <p id="google-msg" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.75rem;">Conecta tu cuenta para sincronizar con Google Sheets.</p>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Vertical Resizer -->
+        <div class="resizer-v" id="main-resizer"></div>
+
+        <!-- Preview Section -->
+        <main class="preview-section">
+            <div class="proposal-card" id="proposal-preview">
+                <div class="watermark-overlay"></div>
+                <header class="preview-header">
+                    <div class="client-info">
+                        <p style="margin-bottom: 0.2rem; font-weight: 400; color: #333333;">Att. <span id="view-client-name" style="font-weight: 700; color: #000000;">Juan Pérez</span></p>
+                    </div>
+                    <div class="date-place">
+                        <p id="view-date-place">Buenos Aires, 28 de Marzo</p>
+                    </div>
+                </header>
+
+                <div class="brand-logo-centered" style="text-align: right; margin-bottom: 2rem;">
+                    <img id="logo-preview" src="" alt="Runamatic" style="height: 45px; width: auto; object-fit: contain;">
+                </div>
+
+                <h1 class="plan-title" id="view-plan-type">Plan Runamatic</h1>
+                
+                <p class="main-description" id="view-main-desc">
+                    Personalizamos tu atención al cliente con Inteligencia Artificial.
+                </p>
+
+                <div class="section-container">
+                    <div class="section-label">
+                         🚀 Configuración Personalizada
+                    </div>
+                    <ul class="feature-list" id="view-plan-details">
+                        <!-- Items dynamically generated -->
+                    </ul>
+                </div>
+
+                <div class="section-container">
+                    <div class="section-label">
+                         🤖 Funcionalidades Incluidas
+                    </div>
+                    <ul class="feature-list" id="view-features">
+                        <!-- Items dynamically generated -->
+                    </ul>
+                </div>
+
+                <div class="commercials">
+                    <div class="value-text">Valor: <span id="view-value">$350.000.- Final</span></div>
+                    <div class="detail-text" id="view-maintenance">A partir del segundo mes posibilidad de mantención de la plataforma $86.900.- final x mes.</div>
+                </div>
+
+                <!-- Consultative Report Preview -->
+                <div id="view-ai-report" class="consultative-report" style="margin-top: 3rem; display: none;">
+                    <div class="report-grid">
+                        <div class="report-box">
+                            <div class="report-tag">RESUMEN DEL PROBLEMA</div>
+                            <p id="view-report-resumen"></p>
+                        </div>
+                        <div class="report-box">
+                            <div class="report-tag">CONSEJO DEL EXPERTO</div>
+                            <p id="view-report-consejo" style="font-weight: 700; color: #000000;"></p>
+                        </div>
+                        <div class="report-box">
+                            <div class="report-tag">OPINIÓN PROFESIONAL</div>
+                            <p id="view-report-opinion" style="font-style: italic;"></p>
+                        </div>
+                    </div>
+                    <div class="disclaimer-report">
+                        Somos partner oficial de META. Implementamos las soluciones de mayor impacto cumpliendo con todas las normativas internacionales.
+                    </div>
+                </div>
+
+                <footer class="footer-info">
+                    <div class="sales-rep" id="view-sales-rep">Martín González - Consultor de Automatización</div>
+                    <div class="contact-info" id="view-contact-info">te. 1165126826 | martin@runamatic.io</div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

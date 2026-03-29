@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración Avanzada - Runamatic</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .config-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .plan-list {
+            margin-bottom: 2rem;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .list-item:hover {
+            border-color: var(--primary-light);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .editor-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            margin-top: 1.5rem;
+        }
+
+        .item-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .item-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .save-bar {
+            position: sticky;
+            bottom: 0;
+            background: #0f172a;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            border-top: 1px solid var(--glass-border);
+        }
+    </style>
+</head>
+<body>
+    <div class="config-container">
+        <header style="margin-bottom: 2rem;">
+            <h1 style="font-size: 1.75rem; color: var(--primary-light);">Configuración del Generador</h1>
+            <p style="color: var(--text-muted);">Gestiona los datos maestros de tus propuestas.</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('plans')">🚀 Planes</div>
+            <div class="tab" onclick="showTab('advisors')">👔 Asesores</div>
+            <div class="tab" onclick="showTab('contacts')">📞 Contactos</div>
+            <div class="tab" onclick="showTab('keys')">🔑 Claves API</div>
+        </div>
+
+        <!-- Plans Tab -->
+        <div id="tab-plans" class="tab-content active">
+            <div id="plan-list-container" class="plan-list">
+                <!-- Planes listados aquí -->
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="addNewPlan()">+ Añadir Nuevo Plan</button>
+
+            <div id="plan-editor" class="editor-box" style="display: none;">
+                <h3 id="editor-title" style="margin-bottom: 1.5rem;">Editar Plan</h3>
+                <div class="form-group">
+                    <label>Nombre del Plan</label>
+                    <input type="text" id="edit-plan-name">
+                </div>
+                <div class="form-group">
+                    <label>Descripción General</label>
+                    <textarea id="edit-plan-desc" rows="4"></textarea>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem;">
+                    <div>
+                        <label>🚀 Configuración (Items)</label>
+                        <div id="edit-plan-details" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
+                            <!-- Items row -->
+                        </div>
+                        <button class="btn btn-sm" style="margin-top: 0.5rem;" onclick="addItemToList('edit-plan-details')">+ Item</button>
+                    </div>
+                    <div>
+                        <label>🤖 Funcionalidades (Items)</label>
+                        <div id="edit-plan-features" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
+                            <!-- Items row -->
+                        </div>
+                        <button class="btn btn-sm" style="margin-top: 0.5rem;" onclick="addItemToList('edit-plan-features')">+ Item</button>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                    <button class="btn btn-primary" onclick="savePlanChanges()">Aceptar Cambios</button>
+                    <button class="btn" style="background: var(--glass-border);" onclick="cancelPlanEdit()">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advisors Tab -->
+        <div id="tab-advisors" class="tab-content">
+            <div id="advisor-list-container" class="plan-list"></div>
+            <div class="form-group" style="display: flex; gap: 1rem;">
+                <input type="text" id="new-advisor" placeholder="Nombre - Cargo">
+                <button class="btn btn-secondary" onclick="addNewAdvisor()">Añadir</button>
+            </div>
+        </div>
+
+        <!-- Contacts Tab -->
+        <div id="tab-contacts" class="tab-content">
+            <div id="contact-list-container" class="plan-list"></div>
+            <div class="form-group" style="display: flex; gap: 1rem;">
+                <input type="text" id="new-contact" placeholder="Tel / Email">
+                <button class="btn btn-secondary" onclick="addNewContact()">Añadir</button>
+            </div>
+        </div>
+
+        <!-- API Keys Tab -->
+        <div id="tab-keys" class="tab-content">
+            <div class="editor-box">
+                <h3 style="margin-bottom: 1rem;">Google Gemini AI</h3>
+                <div class="form-group">
+                    <label>Gemini API Key</label>
+                    <input type="password" id="gemini-api-key" placeholder="AIzaSy...">
+                    <small style="color: var(--text-muted); margin-top: 0.5rem; display: block;">Consigue tu clave gratis en <a href="#" onclick="window.electronAPI.shell.openExternal('https://aistudio.google.com/app/apikey')" style="color: var(--primary-light);">Google AI Studio</a></small>
+                </div>
+            </div>
+        </div>
+
+        <div class="save-bar">
+            <button class="btn btn-primary" onclick="saveAll()">Guardar Todo y Salir</button>
+            <button class="btn" style="background: var(--glass-border);" onclick="window.close()">Cerrar</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+</body>
+</html>
